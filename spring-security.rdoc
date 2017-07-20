@@ -1,0 +1,23 @@
+登录包括两个流程：认证&签发token
+认证流程：
+Authentication是一个接口，表示用户认证信息，登录前用户凭证信息会封装成一个Authentication具体实现类的对象；登录后又会生成包含用户权限等信息更全面的Authentication对象，然后把它保存在SecurityContextHolder所持有的SecurityContext中。
+随时获取当前用户信息，如用户名：
+public String getCurrentUsername() {
+      Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+      if (principal instanceof UserDetails) {
+         return ((UserDetails) principal).getUsername();
+      }
+      if (principal instanceof Principal) {
+         return ((Principal) principal).getName();
+      }
+      return String.valueOf(principal);
+   }
+
+AuthenticationManager 是一个定义了authenticate()方法的接口，接口的参数为Authentication类型对象(如UsernamePasswordAuthenticationToken)，该对象封装了用户申请认证所需信息(如用户名/密码等)；如果认证成功，方法的返回值为封装了当前用户权限等信息的Authentication对象。在spring security中，AuthenticationManager的默认实现为ProviderManager，在ProviderManager的authenticate中,遍历AuthenticationProvider列表，依次访问各种Provider中的authenticate方法，遵循命中即退的原则，即如果有一个Provider认证后的结果不为null，则认证成功，退出循环列表；如果所有AuthenticationProvider的认证结果都为null，则表示认证失败，将抛出一个ProviderNotFoundException。
+
+
+
+
+
+
+
